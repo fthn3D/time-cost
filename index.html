@@ -65,7 +65,7 @@ function calc(){
   const d = Math.min(7, Math.max(0, +$('days').value));
   try{ localStorage.setItem('timeCost', JSON.stringify(Object.fromEntries(ids.map(i=>[i,$(i).value])))) }catch(e){}
   $('detail').innerHTML = '';
-  if(!income || !price || !h || !d){ $('main').textContent = '–'; return; }
+  if(!income || !price || !h || !d){ $('main').textContent = '–'; $('main').style.color = ''; return; }
 
   const month = h * d * 52 / 12;
   const total = price / (income / {hour:1, day:h, week:h*d, month}[$('period').value]);
@@ -85,6 +85,7 @@ function calc(){
     $('detail').append(row);
   }
   const share = total / month * 100;
+  $('main').style.color = share <= 10 ? '#4ade80' : '#ff5252';
   const row = document.createElement('div');
   row.innerHTML = '<dt>% of monthly income</dt><dd>' + fmt(share) + '%</dd>';
   $('detail').append(row);
