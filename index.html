@@ -3,27 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#131314">
 <title>Time Cost</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#000;--card:#1f1f1f;--line:#6e6e6e;--red:#6c0010;--deep:#350008;--text:#f2f2f2;--soft:#aaa}
+:root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}
-header{padding:14px 18px;background:var(--deep);font-weight:600}
-main{max-width:460px;margin:auto;padding:16px}
-.box{background:var(--card);border:1px solid #383838;border-radius:0;padding:16px;margin-bottom:12px}
-label{display:block;font-size:.85rem;color:var(--soft)}
-input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:0}
-input:focus,select:focus{outline:2px solid #b3283c;border-color:transparent}
+body{margin:0;background:#131314;color:#e3e3e3;font:16px/1.4 Roboto,'Segoe UI',sans-serif}
+header{max-width:430px;margin:auto;padding:24px 16px 4px;font-size:1.4rem}
+main{max-width:430px;margin:auto;padding:12px 16px}
+.box{margin-bottom:12px}
+label{display:block;font-size:.8rem;color:#c4c7c5}
+input,select{display:block;width:100%;height:52px;margin-top:4px;padding:0 14px;font:inherit;color:#e3e3e3;background:#131314;border:1px solid #8e918f;border-radius:8px}
+input:focus,select:focus{outline:2px solid #ff5252;border-color:transparent}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two+.two{margin-top:12px}
-#result{background:var(--red);border-radius:0;padding:22px 16px;text-align:center}
-#main{font-size:1.8rem;font-weight:700;line-height:1.2}
-.note{margin:0 4px 8px;font-size:.8rem;color:var(--soft);text-align:center}
+.note{margin:20px 0 8px;text-align:center;font-size:.8rem;color:#c4c7c5}
+#result{background:#1e1f20;border-radius:20px;padding:24px 16px;text-align:center}
+#main{font-size:1.75rem;color:#ff5252}
 dl{margin:12px 0 0}
-dl div{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid #383838}
-dt{color:var(--soft)}
-dd{margin:0;font-weight:600}
+dl div{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #333}
+dt{color:#c4c7c5}
+dd{margin:0}
 </style>
 </head>
 <body>
