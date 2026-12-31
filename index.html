@@ -72,7 +72,7 @@ function calc(){
 
   let rest = Math.round(total * 60);
   const parts = [];
-  for(const [w, m] of [['month',month*60],['week',h*d*60],['day',h*60],['hour',60],['min',1]]){
+  for(const [w, m] of [['year',month*12*60],['month',month*60],['week',h*d*60],['day',h*60],['hour',60],['min',1]]){
     const n = Math.floor(rest / m + 1e-9);
     if(n) parts.push(plural(n, w));
     rest -= n * m;
