@@ -27,6 +27,19 @@ dl{margin:12px 0 0}
 dl div{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #333}
 dt{color:#c4c7c5}
 dd{margin:0}
+h2{margin:32px 0 12px;font-size:1.15rem;font-weight:500}
+#simOut{margin-top:12px;background:#1e1f20;border-radius:20px;padding:16px}
+#simOut p{margin:0;color:#c4c7c5;font-size:.85rem}
+.bar{display:flex;height:14px;margin:12px 0 8px;border-radius:7px;overflow:hidden;background:#ff5252}
+.bar i{background:#4ade80}
+.key{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
+.g{color:#4ade80}.r{color:#ff5252}
+svg{display:block;width:100%;height:auto;margin:16px 0 4px;font-size:11px;fill:#c4c7c5}
+summary{padding:12px 0;color:#c4c7c5;font-size:.85rem;cursor:pointer}
+nav{display:flex;gap:4px;margin:8px 0 20px;padding:4px;background:#1e1f20;border-radius:14px}
+nav button{flex:1;height:44px;font:inherit;color:#c4c7c5;background:none;border:0;border-radius:10px;cursor:pointer}
+nav button[aria-pressed=true]{background:#ff5252;color:#131314;font-weight:600}
+#simOut .big{margin:4px 0;font-size:1.75rem}
 </style>
 </head>
 <body>
@@ -40,30 +53,82 @@ dd{margin:0}
         <option value="week">Week</option><option value="month" selected>Month</option>
       </select></label>
     </div>
+    <details><summary>Work schedule</summary>
     <div class="two">
       <label>Hours / day<input id="hours" type="number" min="1" max="24" value="8"></label>
       <label>Days / week<input id="days" type="number" min="1" max="7" value="5"></label>
     </div>
+    </details>
   </div>
+  <nav>
+    <button type="button" data-tab="buy" aria-pressed="true">Time cost</button>
+    <button type="button" data-tab="save" aria-pressed="false">Savings</button>
+  </nav>
+  <section id="buy">
   <div class="box">
     <label>Price of the item you want to buy<input id="price" inputmode="numeric" placeholder="750,000"></label>
   </div>
   <p class="note">How long you need to work to afford this item.</p>
   <div id="result" aria-live="polite"><div id="main">–</div></div>
   <dl id="detail"></dl>
+  </section>
+  <section id="save" hidden>
+  <div class="two">
+    <label>Expenses / month<input id="spend" inputmode="numeric" placeholder="3,500,000"></label>
+    <label>Simulate<select id="span">
+      <option value="6">6 months</option><option value="12" selected>12 months</option>
+      <option value="24">2 years</option><option value="60">5 years</option>
+    </select></label>
+  </div>
+  <div id="simOut" aria-live="polite"></div>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const ids = ['income','period','hours','days','price'];
+const ids = ['income','period','hours','days','price','spend','span'];
 const num = s => Number(s.replace(/\D/g,''));
 const fmt = n => n > 0 && n < 0.1 ? '< 0.1' : n.toLocaleString('en-US',{maximumFractionDigits:1});
 const plural = (n,w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+const money = n => Math.round(n).toLocaleString('en-US');
+const short = n => n.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:1});
+
+function sim(income, h, d, price){
+  const out = $('simOut'), spend = num($('spend').value), span = +$('span').value;
+  if(!income || !h || !d || $('spend').value === ''){
+    out.innerHTML = '<p>Fill in your income and monthly expenses to see the gap.</p>'; return;
+  }
+  const month = h * d * 52 / 12;
+  const pay = income * month / {hour:1, day:h, week:h*d, month}[$('period').value];
+  const left = pay - spend, ok = left >= 0;
+  const saved = Math.max(0, left / pay * 100);
+  const max = Math.max(pay, spend) * span;
+  const x = m => 44 + m / span * 268, y = v => 150 - v / max * 140;
+  const end = x(span), inY = y(pay * span), outY = y(spend * span);
+  const line = (yy, c) => `<line x1="44" y1="150" x2="${end}" y2="${yy}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const grid = [0, .5, 1].map(f => `<line x1="44" x2="312" y1="${y(max*f)}" y2="${y(max*f)}" stroke="#333"/><text x="38" y="${y(max*f)+4}" text-anchor="end">${short(max*f)}</text>`).join('');
+  const c = ok ? '#4ade80' : '#ff5252';
+  let goal = '';
+  if(price) goal = ok && left > 0 ? `<p>Saving only, the item takes ${fmt(price / left)} months.</p>` : '<p>Nothing left over to save for the item yet.</p>';
+  out.innerHTML = `
+    <p>${ok ? 'Left over each month' : 'Short each month'}</p><p class="big ${ok ? 'g' : 'r'}">${money(Math.abs(left))}</p>
+    <div class="bar"><i style="width:${saved}%"></i></div>
+    <div class="key"><span class="g">Saved ${fmt(saved)}%</span><span class="r">Spent ${fmt(spend / pay * 100)}%</span></div>
+    <svg viewBox="0 0 320 170" role="img" aria-label="Total income and total spending over ${span} months">
+      ${grid}<polygon points="44,150 ${end},${inY} ${end},${outY}" fill="${c}" opacity=".18"/>
+      ${line(inY, '#8ab4f8')}${line(outY, '#ff5252')}
+      <text x="44" y="166">Now</text><text x="${end}" y="166" text-anchor="end">Month ${span}</text>
+    </svg>
+    <div class="key"><span style="color:#8ab4f8">Total income</span><span class="r">Total spending</span></div>
+    <p style="margin-top:12px">${ok ? 'Total saved' : 'Total shortfall'} after ${span} months: <b class="${ok ? 'g' : 'r'}">${money(Math.abs(left * span))}</b></p>${goal}`;
+}
 
 function calc(){
   const income = num($('income').value), price = num($('price').value);
   const h = Math.min(24, Math.max(0, +$('hours').value));
   const d = Math.min(7, Math.max(0, +$('days').value));
   try{ localStorage.setItem('timeCost', JSON.stringify(Object.fromEntries(ids.map(i=>[i,$(i).value])))) }catch(e){}
+  sim(income, h, d, price);
   $('detail').innerHTML = '';
   if(!income || !price || !h || !d){ $('main').textContent = '–'; $('main').style.color = ''; return; }
 
@@ -96,11 +161,17 @@ try{
   ids.forEach(i => { if(s[i] !== undefined) $(i).value = s[i] });
 }catch(e){}
 
-['income','price'].forEach(i => $(i).addEventListener('input', e => {
+['income','price','spend'].forEach(i => $(i).addEventListener('input', e => {
   const n = num(e.target.value);
   e.target.value = n ? n.toLocaleString('en-US') : '';
 }));
 ids.forEach(i => $(i).addEventListener('input', calc));
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(o => {
+    o.setAttribute('aria-pressed', o === b);
+    $(o.dataset.tab).hidden = o !== b;
+  });
+}));
 calc();
 </script>
 </body>
