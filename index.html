@@ -85,7 +85,7 @@ function calc(){
     $('detail').append(row);
   }
   const share = total / month * 100;
-  $('main').style.color = share <= 10 ? '#4ade80' : '#ff5252';
+  $('main').style.color = share <= 0.5 ? '#4ade80' : '#ff5252';
   const row = document.createElement('div');
   row.innerHTML = '<dt>% of monthly income</dt><dd>' + fmt(share) + '%</dd>';
   $('detail').append(row);
